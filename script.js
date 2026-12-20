@@ -1,7 +1,7 @@
-// ДИКИЙ БЕРЕГ — интерактивность страницы
+// CampLake — интерактивность страницы
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Мобильное меню
+  // Мобильное меню.
   const menuToggle = document.querySelector(".menu-toggle");
   const mainNav = document.querySelector(".main-nav");
 
@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Плавное появление элементов при прокрутке
+  // Плавное появление элементов при прокрутке.
   const revealItems = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries, obs) => {
@@ -37,23 +37,23 @@ document.addEventListener("DOMContentLoaded", () => {
     revealItems.forEach(item => item.classList.add("is-visible"));
   }
 
-  // Интерактивный подбор услуги по выбору гостя
+  // В бронировании доступны только три основных варианта.
   const recommendButton = document.getElementById("recommendButton");
   const selectorResult = document.getElementById("selectorResult");
   const stayType = document.getElementById("stayType");
 
-  const recommendedServices = {
+  const mainOffers = {
     parking: {
-      value: "Стоянка легкового автомобиля",
-      text: "Вам подойдёт автостоянка. Для легкового автомобиля тариф — 150 ₽/сутки, первый час бесплатно. Для прицепа, грузового автомобиля и автокемпера действуют отдельные тарифы."
+      value: "Автостоянка",
+      text: "Основной вариант — автостоянка. Тариф зависит от типа транспорта: от 150 ₽/сутки."
     },
     own: {
       value: "Место для своей палатки",
-      text: "Вы выбрали место для собственной палатки — 200 ₽/сутки. Палатку и личное снаряжение привозите с собой."
+      text: "Основной вариант — место для собственной палатки, 200 ₽/сутки. Палатку и снаряжение привозите с собой."
     },
     rent: {
       value: "Аренда четырёхместной палатки с местом",
-      text: "Подойдёт аренда нашей четырёхместной палатки вместе с местом — 500 ₽/сутки. Палатку отдельно привозить не нужно."
+      text: "Основной вариант — аренда четырёхместной палатки вместе с местом, 500 ₽/сутки."
     }
   };
 
@@ -61,26 +61,20 @@ document.addEventListener("DOMContentLoaded", () => {
     recommendButton.addEventListener("click", () => {
       const format = document.querySelector('input[name="format"]:checked')?.value || "parking";
       const party = document.querySelector('input[name="party"]:checked')?.value || "1-2";
-      const extra = document.querySelector('input[name="extra"]:checked')?.value || "fire";
-      const recommendation = recommendedServices[format];
-      const extras = {
-        fire: "Дополнительно можно арендовать мангал, шампуры и решётки — 100 ₽/час.",
-        gazebo: "Аренда большой беседки начинается от 6 000 ₽/сутки.",
-        games: "Настольные игры предоставляются бесплатно."
-      };
-      selectorResult.textContent = `${recommendation.text} Вы указали: ${party} гостей. ${extras[extra]}`;
+      const recommendation = mainOffers[format] || mainOffers.parking;
+      selectorResult.textContent = `${recommendation.text} Количество гостей: ${party}. Дополнительные услуги согласуются с администратором.`;
       stayType.value = recommendation.value;
     });
   }
 
-  // Карточки размещения подставляют услугу в форму
+  // Карточки основных вариантов автоматически заполняют поле бронирования.
   document.querySelectorAll(".choose-stay").forEach(link => {
     link.addEventListener("click", () => {
       if (stayType) stayType.value = link.dataset.stay || "";
     });
   });
 
-  // Даты: выезд должен быть позже заезда
+  // Даты: выезд должен быть позже заезда.
   const arrival = document.getElementById("arrival");
   const departure = document.getElementById("departure");
   const today = new Date();
@@ -96,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Демонстрационная форма. Для реального сайта подключите отправку заявки администратору.
+  // Демонстрационная форма. Подключите отправку данных администратору перед запуском.
   const bookingForm = document.getElementById("bookingForm");
   const formMessage = document.getElementById("formMessage");
 
@@ -113,7 +107,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const formData = new FormData(bookingForm);
       const guestName = formData.get("name");
       const service = formData.get("stay");
-      formMessage.textContent = `Спасибо, ${guestName}! Заявка на услугу «${service}» заполнена. Это демонстрационная форма: отправка данных администратору пока не подключена.`;
+      const additional = String(formData.get("additional") || "").trim();
+      const additionalText = additional
+        ? ` Ваши пожелания для согласования: ${additional}.`
+        : "";
+
+      formMessage.textContent = `Спасибо, ${guestName}! Вы выбрали: «${service}».${additionalText} Дополнительные услуги и детали согласуются с администратором. Это демонстрационная форма — отправка заявки пока не подключена.`;
       bookingForm.reset();
       if (arrival && departure) {
         arrival.min = localToday;
